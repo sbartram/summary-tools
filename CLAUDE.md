@@ -7,13 +7,13 @@ A Python CLI that pulls YouTube transcripts or web article bodies and summarizes
 See [README.md](./README.md). Two install paths:
 
 - **Global CLI**: `uv tool install .` (or `pipx install .`) → `summarize` on `$PATH` from any directory. Driven by `pyproject.toml`.
-- **Dev venv**: `pip install -r requirements.txt` in a `.venv`, then `python summarize.py <url>`.
+- **Dev venv**: a `.venv` built from `requirements.txt`. For the interpreter and package installs, see "Working in this repo".
 
-`pywhispercpp` is for `run_transcribe.py` only. It's an optional extra in `pyproject.toml` (`uv tool install '.[transcribe]'`) and still listed in `requirements.txt` for the venv flow.
+`pywhispercpp` is for `run_transcribe.py` only (not checked into this repo). It's an optional extra in `pyproject.toml` (`uv tool install '.[transcribe]'`) and still listed in `requirements.txt` for the venv flow.
 
 ## Usage
 
-After install, invoke `summarize` from anywhere. During dev, `python summarize.py …` works the same. Flags are documented in `summarize --help`.
+After install, invoke `summarize` from anywhere. During dev, `.venv/bin/python summarize.py …` works the same. Flags are documented in `summarize --help`.
 
 Output: `./summaries/YYYY-MM-DD_<slug>.md`
 
@@ -50,7 +50,7 @@ Five replaceable stages, all in `summarize.py`:
 
 ## Cost estimate
 
-Roughly $0.05–0.15 per hour of video on Sonnet. A 1-hour video typically runs as 4 chunk calls + 1 synthesis call = 5 API calls.
+Roughly $0.05–0.15 per hour of video on Sonnet. A 1-hour video typically runs as 5 chunk calls + 1 synthesis call = 6 API calls.
 
 ## Working in this repo
 
@@ -58,11 +58,11 @@ Roughly $0.05–0.15 per hour of video on Sonnet. A 1-hour video typically runs 
 - **Run scripts with `.venv/bin/python`.** Bare `python` doesn't exist on this machine and system `python3` lacks the deps (`ModuleNotFoundError: anthropic`) — go straight to `.venv/bin/python summarize.py …`.
 - **`which summarize` matters.** With direnv loaded, `summarize` on PATH resolves to `.venv/bin/summarize` (the dev install), NOT the `uv tool install` env. `uv tool install --force` won't affect the dev binary. Check before debugging "why isn't my code change picked up."
 - **`.venv` has no `pip`.** Add packages with `VIRTUAL_ENV=.venv uv pip install <pkg>`, or rebuild the venv from `requirements.txt`.
-- **Commit style.** Lowercase imperative, no `feat:` prefix (match `git log`). Add `Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>` when Claude assists.
+- **Commit style.** Lowercase imperative, no `feat:` prefix (match `git log`). When Claude assists, add a `Co-Authored-By` trailer that names the model that did the work, with `<noreply@anthropic.com>`.
 
 ## Known gotchas
 
-- **`youtube-transcript-api` v0 vs v1.** The fetch function tries `YouTubeTranscriptApi().fetch()` (v1.x) and falls back to `YouTubeTranscriptApi.get_transcript()` (v0.x). If you hit weird errors, `pip install -U youtube-transcript-api`.
+- **`youtube-transcript-api` v0 vs v1.** The fetch function tries `YouTubeTranscriptApi().fetch()` (v1.x) and falls back to `YouTubeTranscriptApi.get_transcript()` (v0.x). If you hit weird errors, `VIRTUAL_ENV=.venv uv pip install -U youtube-transcript-api`.
 - **Cloud IP blocking.** YouTube blocks transcript requests from many VPS providers. Works fine from a home connection. From a cloud host you'd need to configure cookies via `yt-dlp`.
 - **No transcript ≠ no video.** Live streams, age-restricted content, and some music videos return `None` from `fetch_transcript`. The script logs and skips.
 - **X.com / Twitter articles and other JS-rendered sites.** `trafilatura` can't render JS-only SPAs (X.com, Morningstar Q&A pages), and plain HTTP fetchers get 402/202 responses from various bot-protection gateways. Use `--playwright` (or let auto-fallback handle it) when the default path fails. Requires the `[playwright]` extra and `playwright install chromium`.
@@ -73,7 +73,7 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 ## Companion: `run_transcribe.py`
 
-Runs in a Claude Code cloud sandbox (paths under `/sessions/.../mnt/summary-tools/`). Transcribes `/tmp/podcast.wav` with `pywhispercpp` + `ggml-tiny.en.bin` and writes `<name>_transcript.txt` in the whisper format consumed by `--transcript-file`. The hardcoded sandbox paths are intentional — don't "fix" them for local use.
+Not checked into this repo. Runs in a Claude Code cloud sandbox (paths under `/sessions/.../mnt/summary-tools/`). Transcribes `/tmp/podcast.wav` with `pywhispercpp` + `ggml-tiny.en.bin` and writes `<name>_transcript.txt` in the whisper format consumed by `--transcript-file`. The hardcoded sandbox paths are intentional — don't "fix" them for local use.
 
 The `ggml-tiny.en.bin` weights come from `https://huggingface.co/ggerganov/whisper.cpp` (gitignored, ~78 MB). README.md has the curl command.
 

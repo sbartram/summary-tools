@@ -14,7 +14,7 @@ uv tool install .                 # or: pipx install .
 summarize <url>                   # now works from anywhere
 ```
 
-To include the `run_transcribe.py` companion (pulls in `pywhispercpp`, a C extension):
+To include the `run_transcribe.py` companion (not checked into this repo; pulls in `pywhispercpp`, a C extension):
 
 ```bash
 uv tool install '.[transcribe]'
@@ -39,7 +39,7 @@ Use this if you want to hack on the code itself rather than just run it.
 
 ### 1. Download the Whisper model
 
-`run_transcribe.py` (the cloud-sandbox transcription companion) needs `ggml-tiny.en.bin` in the repo root. Download it from the official whisper.cpp Hugging Face repo:
+`run_transcribe.py` (the cloud-sandbox transcription companion, not checked into this repo) needs `ggml-tiny.en.bin` in the repo root. Download it from the official whisper.cpp Hugging Face repo:
 
 ```bash
 curl -L -o ggml-tiny.en.bin \
